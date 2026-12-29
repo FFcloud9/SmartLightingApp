@@ -174,7 +174,7 @@ export class PreferencesUtil {
    * - 记录错误日志
    * - 不抛出异常，确保应用稳定性
    */
-  static saveSettings(appContext: Context, settings: DeviceSettings): void {
+  static async saveSettings(appContext: Context, settings: DeviceSettings): Promise<void> {
     try {
       // 创建preferences选项
       const options: preferences.Options = { name: PreferencesUtil.STORE_NAME };
@@ -191,8 +191,8 @@ export class PreferencesUtil {
         store.putSync(PreferencesUtil.KEY_AUTO_ADJUST_ENABLED, settings.autoAdjustEnabled);
       }
       
-      // 刷新存储，确保数据持久化
-      store.flushSync();
+      // 异步刷新存储，避免滑块回调等待磁盘写入
+      await store.flush();
     } catch (error) {
       console.error('保存设备设置失败:', error);
     }
